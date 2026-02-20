@@ -5,6 +5,7 @@ import os
 
 DB_NAME = 'portfolio.db'
 EXCEL_FILE = 'buys.xlsx'
+EXCEL_FILE_SALES = 'sales.xlsx'
 
 def format_ticker_for_india(ticker):
 
@@ -88,6 +89,29 @@ def populate_from_excel(file_path):
     conn.close()
     print("-" * 30)
     print(f"Success: Added {rows_added} trades total.")
+
+def populate_sales(file_path):
+    if not os.path.exists(file_path):
+        print("Error could not find '{file path}'") 
+        return
+    
+    df = pd.read_excel(file_path)
+    conn = sl3.connect(DB_NAME)
+    c = conn.cursor()
+
+    for _,row in df.iterrows():
+        raw_ticker = row['ticker']
+        ticker = format_ticker_for_india(raw_ticker)
+
+        c.execute("INSERT OR IGNORE INTO stocks (ticker) VALUES (?)", (ticker,))
+        c.execute("SELECT id FROM stocks WHERE ticker = ?",(ticker))
+        stock_id = c.fetchone()[0]
+        c.execute ("""INSET INTO sales (stock_id,sell_price,quantity,sell_date) VALUES(?,?,?,?)""",
+                   (stock_id,row['Price'],row['Quantity'],str(row['Date'])))
+    
+    conn.commit()
+    conn.close()
+
 
 if __name__ == "__main__":
     populate_from_excel(EXCEL_FILE)

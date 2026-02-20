@@ -22,5 +22,13 @@ c.execute("""
             FOREIGN KEY (stock_id) REFERENCES stocks(id))
 """)
 
+c.execute("""
+            CREATE TABLE IF NOT EXISTS sales(id INTEGER PRIMARY KEY AUTOINCREMENT,
+          stock_id INTEGER NOT NULL,
+          price REAL NOT NULL,
+          quantity INTEGER NOT NULL,
+          sell_date TEXT NOT NULL,
+          FOREIGN KEY(stock_id) REFERENCES stocks(id))
+""")
 conn.commit()
 conn.close()
